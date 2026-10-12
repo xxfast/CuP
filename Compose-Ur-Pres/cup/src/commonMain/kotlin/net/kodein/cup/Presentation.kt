@@ -181,6 +181,7 @@ public fun PresentationMainView() {
 
 @Composable
 private fun WithPresentationOverlay(
+    overlayEnabled: Boolean,
     onContainerSizeChanged: (IntSize) -> Unit,
     content: @Composable () -> Unit,
 ) {
@@ -190,6 +191,7 @@ private fun WithPresentationOverlay(
         val overlayState = remember { OverlayState() }
         OverlayedBox(
             state = overlayState,
+            overlayEnabled = overlayEnabled,
             overlay = {
                 PresentationOverlay(
                     slideListVisible = slideListVisible,
@@ -258,6 +260,7 @@ public fun Presentation(
     slides: SlideGroup,
     configuration: CupConfiguration = {},
     backgroundColor: Color = Color.LightGray,
+    overlayEnabled: Boolean = true,
     presentation: PresentationContent = { it() },
 ) {
     val state = LocalPresentationState.current
@@ -282,6 +285,7 @@ public fun Presentation(
         ProvideSlideContents(state) {
             Box(Modifier.fillMaxSize()) {
                 WithPresentationOverlay(
+                    overlayEnabled = overlayEnabled,
                     onContainerSizeChanged = { presentationSize = it }
                 ) {
                     if (presentationSize == null) return@WithPresentationOverlay
