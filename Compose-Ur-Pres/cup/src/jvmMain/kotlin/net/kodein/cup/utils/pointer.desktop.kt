@@ -15,6 +15,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.unit.dp
+import java.awt.GraphicsEnvironment
 import java.awt.Point
 import java.awt.Toolkit
 import java.awt.image.BufferedImage
@@ -47,11 +48,15 @@ internal actual fun CupTooltipArea(
     )
 }
 
-private val emptyPointer = PointerIcon(
-    Toolkit.getDefaultToolkit().createCustomCursor(
-        BufferedImage(10, 10, BufferedImage.TYPE_INT_ARGB),
-        Point(0, 0),
-        "Empty Cursor"
+// A headless toolkit can't make cursors, and there's no pointer to hide there anyway.
+private val emptyPointer by lazy {
+    if (GraphicsEnvironment.isHeadless()) PointerIcon.Default
+    else PointerIcon(
+        Toolkit.getDefaultToolkit().createCustomCursor(
+            BufferedImage(10, 10, BufferedImage.TYPE_INT_ARGB),
+            Point(0, 0),
+            "Empty Cursor"
+        )
     )
-)
+}
 internal actual val PointerIcon.Companion.Empty: PointerIcon get() = emptyPointer
